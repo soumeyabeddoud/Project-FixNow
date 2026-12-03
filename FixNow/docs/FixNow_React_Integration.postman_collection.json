@@ -1,0 +1,656 @@
+{
+  "info": {
+    "_postman_id": "85d726aa-8d90-4c62-9f22-7d9307f311be",
+    "name": "FixNow React Integration",
+    "description": "Role-aware FixNow REST API requests. Set the collection variables after logging in; no credentials or tokens are embedded.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000", "type": "string" },
+    { "key": "studentUsername", "value": "", "type": "string" },
+    { "key": "studentPassword", "value": "", "type": "string" },
+    { "key": "admin1Username", "value": "", "type": "string" },
+    { "key": "admin1Password", "value": "", "type": "string" },
+    { "key": "admin2Username", "value": "", "type": "string" },
+    { "key": "admin2Password", "value": "", "type": "string" },
+    { "key": "newPassword", "value": "", "type": "string" },
+    { "key": "technicianPassword", "value": "", "type": "string" },
+    { "key": "accessToken", "value": "", "type": "string" },
+    { "key": "refreshToken", "value": "", "type": "string" },
+    { "key": "reportId", "value": "1", "type": "string" },
+    { "key": "assignmentId", "value": "1", "type": "string" },
+    { "key": "technicianId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Discovery",
+      "item": [
+        {
+          "name": "API root",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/"
+          }
+        },
+        {
+          "name": "OpenAPI schema",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/schema/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts and JWT",
+      "item": [
+        {
+          "name": "Account route index",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/accounts/"
+          }
+        },
+        {
+          "name": "Register student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{studentUsername}}\",\n  \"first_name\": \"Sam\",\n  \"last_name\": \"Student\",\n  \"email\": \"sam@example.com\",\n  \"password\": \"{{studentPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/accounts/register/"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{studentUsername}}\",\n  \"password\": \"{{studentPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/accounts/login/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tokens = pm.response.json();",
+                  "pm.collectionVariables.set('accessToken', tokens.access);",
+                  "pm.collectionVariables.set('refreshToken', tokens.refresh);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Admin 1",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{admin1Username}}\",\n  \"password\": \"{{admin1Password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/accounts/login/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tokens = pm.response.json();",
+                  "pm.collectionVariables.set('accessToken', tokens.access);",
+                  "pm.collectionVariables.set('refreshToken', tokens.refresh);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Admin 2",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{admin2Username}}\",\n  \"password\": \"{{admin2Password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/accounts/login/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tokens = pm.response.json();",
+                  "pm.collectionVariables.set('accessToken', tokens.access);",
+                  "pm.collectionVariables.set('refreshToken', tokens.refresh);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh access token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/accounts/refresh/"
+          }
+        },
+        {
+          "name": "Get current profile",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/accounts/profile/"
+          }
+        },
+        {
+          "name": "Update current profile",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Sam\",\n  \"email\": \"sam.updated@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/accounts/profile/"
+          }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"old_password\": \"{{studentPassword}}\",\n  \"new_password\": \"{{newPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/accounts/password/change/"
+          }
+        },
+        {
+          "name": "Create Admin 2 account (Admin 1 only)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"technician-one\",\n  \"email\": \"technician@example.com\",\n  \"password\": \"{{technicianPassword}}\",\n  \"role\": \"ADMIN_2\",\n  \"specialty\": \"PLUMBER\"\n}"
+            },
+            "url": "{{baseUrl}}/api/accounts/admin/create/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "List reports (role-scoped)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/reports/?page=1"
+          }
+        },
+        {
+          "name": "Create report (Student)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Leaking sink\",\n  \"description\": \"Water is leaking below the lab sink.\",\n  \"category\": \"water\",\n  \"location\": \"Building A, Room 12\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reports/"
+          }
+        },
+        {
+          "name": "Get report",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/reports/{{reportId}}/"
+          }
+        },
+        {
+          "name": "Update report (owner only)",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Building A, Room 14\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reports/{{reportId}}/"
+          }
+        },
+        {
+          "name": "Delete submitted report (owner only)",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/reports/{{reportId}}/"
+          }
+        },
+        {
+          "name": "Provide requested information (Student)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Photo added; the sink leaks from the pipe joint.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reports/{{reportId}}/additional-info/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin 1",
+      "item": [
+        {
+          "name": "List all reports",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/reports/?page=1"
+          }
+        },
+        {
+          "name": "Get report details",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/reports/{{reportId}}/"
+          }
+        },
+        {
+          "name": "Get report history (Admin 1)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/reports/{{reportId}}/history/?page=1"
+          }
+        },
+        {
+          "name": "List technicians",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/technicians/?specialty=PLUMBER"
+          }
+        },
+        {
+          "name": "List assignments",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/assignments/?status=ASSIGNED"
+          }
+        },
+        {
+          "name": "Verify report",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Inspection confirmed.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/reports/{{reportId}}/verify/"
+          }
+        },
+        {
+          "name": "Set priority",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priority\": \"HIGH\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/reports/{{reportId}}/priority/"
+          }
+        },
+        {
+          "name": "Assign technician",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technician_id\": {{technicianId}},\n  \"priority\": \"HIGH\",\n  \"comment\": \"Repair required.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/reports/{{reportId}}/assign/"
+          }
+        },
+        {
+          "name": "Request more information",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Please attach a photo of the damaged area.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/reports/{{reportId}}/request-info/"
+          }
+        },
+        {
+          "name": "Reject report",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Duplicate of an existing report.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/reports/{{reportId}}/reject/"
+          }
+        },
+        {
+          "name": "Confirm resolution",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Repair confirmed.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin1/reports/{{reportId}}/confirm-resolution/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin 2",
+      "item": [
+        {
+          "name": "List my assignments",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/assignments/admin2/assignments/?page=1"
+          }
+        },
+        {
+          "name": "Get my assignment",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/assignments/admin2/assignments/{{assignmentId}}/"
+          }
+        },
+        {
+          "name": "Get assignment report history (Admin 2)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/assignments/admin2/assignments/{{assignmentId}}/history/?page=1"
+          }
+        },
+        {
+          "name": "Accept assignment",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\",\n  \"comment\": \"Accepted.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin2/assignments/{{assignmentId}}/status/"
+          }
+        },
+        {
+          "name": "Decline assignment (reason required)",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DECLINED\",\n  \"comment\": \"Outside my specialty.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin2/assignments/{{assignmentId}}/status/"
+          }
+        },
+        {
+          "name": "Start work",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\",\n  \"comment\": \"Work started.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin2/assignments/{{assignmentId}}/status/"
+          }
+        },
+        {
+          "name": "Block work (reason required)",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"BLOCKED\",\n  \"comment\": \"Waiting for a spare part.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin2/assignments/{{assignmentId}}/status/"
+          }
+        },
+        {
+          "name": "Resolve work",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"comment\": \"Repair completed.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin2/assignments/{{assignmentId}}/status/"
+          }
+        },
+        {
+          "name": "Set repair estimate",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estimated_date\": \"2026-12-01T10:00:00Z\",\n  \"estimated_duration_minutes\": 90,\n  \"comment\": \"Parts ordered.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/assignments/admin2/assignments/{{assignmentId}}/schedule/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "History and dashboards",
+      "item": [
+        {
+          "name": "Student report history",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/workflow/reports/{{reportId}}/history/?page=1"
+          }
+        },
+        {
+          "name": "Update report workflow status",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Verified\",\n  \"comment\": \"Inspection confirmed.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/workflow/reports/{{reportId}}/status/"
+          }
+        },
+        {
+          "name": "Admin 1 dashboard",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/admin1/dashboard/"
+          }
+        },
+        {
+          "name": "Admin 2 dashboard",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/admin2/dashboard/"
+          }
+        },
+        {
+          "name": "Student dashboard",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/student/dashboard/"
+          }
+        }
+      ]
+    }
+  ]
+}

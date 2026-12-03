@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "FixNow Complete API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000/api"},
+    {"key": "access_token", "value": ""},
+    {"key": "refresh_token", "value": ""},
+    {"key": "student_id", "value": ""},
+    {"key": "report_id", "value": ""},
+    {"key": "assignment_id", "value": ""}
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/accounts/register/",
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"student1\",\n  \"first_name\": \"Test\",\n  \"last_name\": \"Student\",\n  \"email\": \"student1@example.com\",\n  \"password\": \"StrongPass123!\"\n}"}
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{"listen": "test", "script": {"exec": [
+            "const data = pm.response.json();",
+            "if (data.access) pm.collectionVariables.set('access_token', data.access);",
+            "if (data.refresh) pm.collectionVariables.set('refresh_token', data.refresh);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/accounts/login/",
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"student1\",\n  \"password\": \"StrongPass123!\"\n}"}
+          }
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/accounts/refresh/",
+            "body": {"mode": "raw", "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"}
+          }
+        },
+        {
+          "name": "Profile",
+          "request": {"method": "GET", "url": "{{base_url}}/accounts/profile/"}
+        }
+      ]
+    },
+    {
+      "name": "Student",
+      "item": [
+        {
+          "name": "Create Report",
+          "event": [{"listen": "test", "script": {"exec": [
+            "const data = pm.response.json();",
+            "if (data.id) pm.collectionVariables.set('report_id', data.id);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/reports/",
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"Water leak in classroom\",\n  \"description\": \"There is a leaking pipe under the sink.\",\n  \"category\": \"water\",\n  \"location\": \"Building A, Room 104\"\n}"}
+          }
+        },
+        {"name": "List Reports", "request": {"method": "GET", "url": "{{base_url}}/reports/?status=Submitted"}},
+        {"name": "Student Dashboard", "request": {"method": "GET", "url": "{{base_url}}/student/dashboard/"}},
+        {"name": "Submit Additional Info", "request": {
+          "method": "POST",
+          "header": [{"key": "Content-Type", "value": "application/json"}],
+          "url": "{{base_url}}/reports/{{report_id}}/additional-info/",
+          "body": {"mode": "raw", "raw": "{\n  \"comment\": \"The leak is in the classroom sink cabinet.\"\n}"}
+        }}
+      ]
+    },
+    {
+      "name": "Admin1 Administration",
+      "item": [
+        {"name": "List Reports", "request": {"method": "GET", "url": "{{base_url}}/assignments/admin1/reports/?status=Submitted"}},
+        {"name": "Verify Report", "request": {"method": "POST", "url": "{{base_url}}/assignments/admin1/reports/{{report_id}}/verify/", "body": {"mode": "raw", "raw": "{ \"comment\": \"Report verified.\" }", "options": {"raw": {"language": "json"}}}}},
+        {"name": "Set Priority", "request": {"method": "PATCH", "url": "{{base_url}}/assignments/admin1/reports/{{report_id}}/priority/", "body": {"mode": "raw", "raw": "{ \"priority\": \"HIGH\" }", "options": {"raw": {"language": "json"}}}}},
+        {"name": "Assign Report", "request": {"method": "POST", "url": "{{base_url}}/assignments/admin1/reports/{{report_id}}/assign/", "body": {"mode": "raw", "raw": "{ \"technician_id\": 2, \"priority\": \"HIGH\", \"comment\": \"Please repair.\" }", "options": {"raw": {"language": "json"}}}}}
+      ]
+    },
+    {
+      "name": "Admin2 Technician",
+      "item": [
+        {"name": "My Assignments", "request": {"method": "GET", "url": "{{base_url}}/assignments/admin2/assignments/"}},
+        {"name": "Accept Assignment", "request": {"method": "PATCH", "url": "{{base_url}}/assignments/admin2/assignments/{{assignment_id}}/status/", "body": {"mode": "raw", "raw": "{ \"status\": \"ACCEPTED\", \"comment\": \"Accepted.\" }", "options": {"raw": {"language": "json"}}}}},
+        {"name": "Schedule", "request": {"method": "PATCH", "url": "{{base_url}}/assignments/admin2/assignments/{{assignment_id}}/schedule/", "body": {"mode": "raw", "raw": "{ \"estimated_date\": \"2026-11-23T12:00:00Z\", \"estimated_duration_minutes\": 120 }", "options": {"raw": {"language": "json"}}}}},
+        {"name": "Resolve Assignment", "request": {"method": "PATCH", "url": "{{base_url}}/assignments/admin2/assignments/{{assignment_id}}/status/", "body": {"mode": "raw", "raw": "{ \"status\": \"RESOLVED\", \"comment\": \"Repair completed.\" }", "options": {"raw": {"language": "json"}}}}}
+      ]
+    }
+  ]
+}

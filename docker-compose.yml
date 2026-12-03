@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: fixnow_db
+      MYSQL_ROOT_PASSWORD: rootpass123
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-prootpass123"]
+      interval: 5s
+      retries: 30
+  backend:
+    build: ./FixNow
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DB_NAME: fixnow_db
+      DB_USER: root
+      DB_PASSWORD: rootpass123
+      DB_HOST: db
+      DB_PORT: "3306"
+    volumes:
+      - ./FixNow:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: ./fixnow-frontend
+    command: npm run dev -- --host 0.0.0.0
+    environment:
+      API_TARGET: http://backend:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+volumes:
+  mysql_data:
