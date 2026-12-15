@@ -7,7 +7,6 @@ class FaultReport(models.Model):
     CATEGORY_CHOICES = [
         ("water", "Water"),
         ("electricity", "Electricity"),
-        ("carpentry", "Carpentry"),
         ("elevator", "Elevator"),
         ("other", "Other"),
     ]
